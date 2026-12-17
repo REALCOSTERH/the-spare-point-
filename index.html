@@ -212,7 +212,8 @@ Motorcycle model: ${document.getElementById('productModel').value}
 Availability: ${document.getElementById('productStock').value}`;
 window.open('https://wa.me/255741090683?text='+encodeURIComponent(message),'_blank');
 });
-const SUPABASE_URL = "https://txwgqchdwtftimshhrkl.supabase.co/rest/v1/";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  const SUPABASE_URL = "https://txwgqchdwtftimshhrkl.supabase.co/rest/v1/";
 const SUPABASE_KEY = "sb_publishable_AycnmNWhGsqUn8aejdnlMQ_pQDYX32X";
 
 const db = window.supabase.createClient(
@@ -220,6 +221,6 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 </body>
 </html>
