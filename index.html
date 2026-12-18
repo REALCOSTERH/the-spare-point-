@@ -207,7 +207,10 @@ footer{padding:25px 0;border-top:1px solid var(--line);color:var(--muted);font-s
       <div class="field"><label>Description</label><textarea id="newProductDescription"></textarea></div>
       <div class="field"><label>Price (TZS)</label><input id="newProductPrice" type="number" min="0" step="1"></div>
       <div class="field"><label>Compatible motorcycle models (separate with commas)</label><input id="newProductModels"></div>
-      <div class="field"><label>Image path (optional)</label><input id="newProductImage"></div>
+    <div class="field">
+ <label>Product photo (optional)</label>
+ <input id="newProductFile" type="file" accept="image/*">
+</div>
       <button class="primary">ADD PRODUCT</button>
      </form>
      <div class="status" id="addProductMessage"></div>
@@ -565,6 +568,7 @@ $("addProductForm").addEventListener("submit", async event => {
  $("addProductMessage").textContent = "Saving product...";
 
  const shopId = $("productShop").value;
+
  if (!shopId) {
   $("addProductMessage").textContent = "No approved shop is available. Approve a shop first.";
   return;
@@ -572,20 +576,63 @@ $("addProductForm").addEventListener("submit", async event => {
 
  const rawModels = $("newProductModels").value.trim();
  const price = $("newProductPrice").value;
+ const file = $("newProductFile").files[0];
 
- const product = {
-  shop_id: shopId,
-  product_name: $("newProductName").value.trim(),
-  category: $("newProductCategory").value.trim(),
-  description: $("newProductDescription").value.trim() || null,
-  price_tzs: price === "" ? null : Number(price),
-  compatible_models: rawModels ? rawModels.split(",").map(x => x.trim()).filter(Boolean) : [],
-  image_path: $("newProductImage").value.trim() || null,
-  available: true,
-  status: "approved"
- };
+ let imagePath = null;
 
- const {error} = await db.from("products").insert(product);
+ try {
+  if (file) {
+   if (!file.type.startsWith("image/")) {
+    throw new Error("Please select an image file.");
+   }
+
+   const extension = file.name.split(".").pop().toLowerCase();
+   const fileName = crypto.randomUUID() + "." + extension;
+   imagePath = shopId + "/" + fileName;
+
+   const {error: uploadError} = await db.storage
+    .from("product-images")
+    .upload(imagePath, file, {
+     cacheControl: "3600",
+     upsert: false
+    });
+
+   if (uploadError) throw uploadError;
+
+   imagePath = db.storage
+    .from("product-images")
+    .getPublicUrl(imagePath).data.publicUrl;
+  }
+
+  const product = {
+   shop_id: shopId,
+   product_name: $("newProductName").value.trim(),
+   category: $("newProductCategory").value.trim(),
+   description: $("newProductDescription").value.trim() || null,
+   price_tzs: price === "" ? null : Number(price),
+   compatible_models: rawModels
+    ? rawModels.split(",").map(x => x.trim()).filter(Boolean)
+    : [],
+   image_path: imagePath,
+   available: true,
+   status: "approved"
+  };
+
+  const {error} = await db.from("products").insert(product);
+
+  if (error) throw error;
+
+  $("addProductForm").reset();
+  $("addProductMessage").textContent = "Product added successfully.";
+
+  await loadAdminData();
+  await loadPublicProducts();
+
+ } catch (error) {
+  console.error(error);
+  $("addProductMessage").textContent = error.message;
+ }
+});
 
  if (error) {
   $("addProductMessage").textContent = error.message;
