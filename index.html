@@ -2,464 +2,600 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Spare Point | Motorcycle Parts Marketplace</title>
-<meta name="description" content="Find motorcycle spare parts from connected shops through The Spare Point.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-:root {
-  --bg:#080808;
-  --panel:#141414;
-  --panel2:#1c1c1c;
-  --red:#e32636;
-  --white:#fff;
-  --muted:#aaa;
-  --border:#292929;
-}
+:root{--bg:#090909;--panel:#151515;--red:#e32636;--white:#fff;--muted:#aaa;--line:#303030;--green:#238b57}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--white);
-  font-family:Arial,Helvetica,sans-serif;line-height:1.6
-}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif;line-height:1.55}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
-a{color:inherit;text-decoration:none}
-.container{width:min(1120px,92%);margin:auto}
-header{
-  border-bottom:1px solid var(--border);
-  background:#090909;position:sticky;top:0;z-index:10
-}
-.nav{
-  min-height:72px;display:flex;align-items:center;
-  justify-content:space-between;gap:18px
-}
+.container{width:min(1100px,92%);margin:auto}
+header{background:#080808;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{display:flex;align-items:center;justify-content:space-between;min-height:70px;gap:15px}
 .logo{font-size:21px;font-weight:900;letter-spacing:1px}
-.logo span{color:var(--red)}
-nav{display:flex;align-items:center;gap:20px}
-nav a{font-size:14px;color:#ddd}
+.logo span,h1 span{color:var(--red)}
+nav{display:flex;gap:17px;align-items:center}
+nav a{color:#ddd;text-decoration:none;font-size:14px}
 nav a:hover{color:var(--red)}
-.lang{
-  background:var(--red);border:0;color:white;
-  padding:8px 12px;border-radius:5px;font-weight:bold
-}
-.hero{
-  padding:75px 0 65px;
-  background:radial-gradient(ellipse at 80% 20%,#351014 0%,#111 42%,#080808 75%)
-}
-.eyebrow{color:var(--red);font-size:12px;font-weight:bold;letter-spacing:3px}
-h1{font-size:clamp(38px,7vw,68px);line-height:1.05;margin:15px 0}
-h1 span{color:var(--red)}
-.hero p{color:#bbb;max-width:620px;font-size:17px}
-.search{
-  display:flex;max-width:650px;margin-top:28px;
-  background:white;padding:5px;border-radius:7px
-}
-.search input{flex:1;min-width:0;border:0;padding:13px;color:#111;outline:none}
-.primary{
-  background:var(--red);color:white;border:0;
-  border-radius:5px;padding:12px 19px;font-weight:bold
-}
-.primary:hover{background:#bd1828}
-section{padding:55px 0}
-.section-head{
-  display:flex;align-items:end;justify-content:space-between;
-  gap:15px;margin-bottom:24px
-}
-h2{font-size:27px;margin:5px 0}
+button{border:0;border-radius:5px;padding:11px 16px;font-weight:bold}
+.primary{background:var(--red);color:white}
+.secondary{background:#303030;color:white}
+.success{background:var(--green);color:white}
+.danger{background:#8f1c27;color:white}
+.hero{padding:70px 0;background:radial-gradient(ellipse at 80% 15%,#401017,#111 45%,#090909 75%)}
+.eyebrow{color:var(--red);font-size:12px;font-weight:bold;letter-spacing:2px}
+h1{font-size:clamp(38px,7vw,66px);line-height:1.05;margin:15px 0}
+h2{font-size:27px;margin:8px 0 20px}
+p{color:var(--muted)}
+.hero p{max-width:600px;font-size:17px}
+.search{display:flex;gap:8px;max-width:650px;margin-top:25px}
+input,textarea,select{width:100%;padding:12px;background:#090909;color:white;border:1px solid var(--line);border-radius:5px}
+section{padding:48px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:20px}
+.card h3{margin:5px 0}
+.card p{font-size:13px}
+.card button{margin-top:12px}
+.category{cursor:pointer}
+.category:hover,.card:hover{border-color:var(--red)}
 .muted{color:var(--muted);font-size:13px}
-.categories,.products{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:16px
-}
-.category,.product{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:9px;padding:22px
-}
-.category{cursor:pointer;transition:.2s}
-.category:hover,.product:hover{border-color:var(--red);transform:translateY(-2px)}
-.category-icon{font-size:30px}
-.category h3,.product h3{margin:8px 0 4px}
-.category p,.product p{color:var(--muted);font-size:13px;margin:0}
-.product .shop{color:var(--red);margin-top:12px;font-size:13px}
-.product .contact{margin-top:14px}
-.empty{
-  grid-column:1/-1;background:var(--panel);padding:25px;
-  border-radius:8px;color:var(--muted);text-align:center
-}
-.status{font-size:12px;color:var(--muted);margin-top:12px}
-.forms{
-  display:grid;grid-template-columns:1fr 1fr;gap:18px
-}
-.form-card{
-  background:var(--panel);border:1px solid var(--border);
-  padding:25px;border-radius:9px
-}
-.form-card p{color:var(--muted);font-size:14px}
-.field{margin:14px 0}
+.status{font-size:13px;margin-top:12px;color:#bbb}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.field{margin:12px 0}
 .field label{display:block;font-size:13px;margin-bottom:6px}
-.field input,.field textarea,.field select{
-  width:100%;padding:12px;background:#090909;
-  color:white;border:1px solid var(--border);border-radius:5px
-}
-.field textarea{min-height:100px;resize:vertical}
-.steps{
-  display:grid;grid-template-columns:repeat(3,1fr);gap:16px
-}
-.step{background:var(--panel);padding:20px;border-radius:8px}
-.number{color:var(--red);font-size:25px;font-weight:bold}
-footer{border-top:1px solid var(--border);padding:28px 0;color:var(--muted);font-size:13px}
-.footer-inner{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+textarea{min-height:90px}
+#adminArea{display:none;background:#101010;border-top:2px solid var(--red)}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.tabs button{background:#292929;color:white}
+.tabs button.active{background:var(--red)}
+.admin-list{display:grid;gap:12px}
+.admin-item{background:#171717;border:1px solid var(--line);padding:16px;border-radius:7px}
+.admin-item h3{margin:0 0 5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{display:inline-block;background:#333;padding:3px 9px;border-radius:20px;font-size:11px}
+.badge.pending{color:#ffd36b}
+.badge.approved{color:#6cdb9b}
+.badge.rejected{color:#ff8d8d}
+.hidden{display:none!important}
+footer{padding:25px 0;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
 @media(max-width:700px){
-  nav{gap:10px}nav a{font-size:12px}
-  .categories,.products,.steps,.forms{grid-template-columns:1fr}
-  .hero{padding:55px 0}
-  .section-head{align-items:start;flex-direction:column}
+ .grid,.form-grid{grid-template-columns:1fr}
+ .hero{padding:50px 0}
+ nav{gap:10px}
+ nav a{font-size:12px}
+ .search{flex-direction:column}
 }
-@media(max-width:420px){
-  .logo{font-size:17px}
-  nav a{display:none}
-  .search{flex-direction:column;background:transparent;gap:8px}
-  .search input{border-radius:5px;padding:14px}
+@media(max-width:430px){
+ .logo{font-size:16px}
+ nav a{display:none}
 }
 </style>
 </head>
-
 <body>
+
 <header>
-  <div class="container nav">
-    <a class="logo" href="#">THE <span>SPARE</span> POINT</a>
-    <nav>
-      <a href="#parts" data-en="Find parts" data-sw="Tafuta spare">Find parts</a>
-      <a href="#how" data-en="How it works" data-sw="Jinsi inavyofanya kazi">How it works</a>
-      <a href="#sellers" data-en="For sellers" data-sw="Kwa wauzaji">For sellers</a>
-      <button class="lang" id="languageButton">SW</button>
-    </nav>
-  </div>
+ <div class="container nav">
+  <a class="logo">THE <span>SPARE</span> POINT</a>
+  <nav>
+   <a href="#parts">Find parts</a>
+   <a href="#how">How it works</a>
+   <a href="#sellers">For sellers</a>
+   <a href="#adminArea">Admin</a>
+  </nav>
+ </div>
 </header>
 
 <main>
 <section class="hero">
-  <div class="container">
-    <div class="eyebrow">PRO MOTORCYCLE PARTS</div>
-    <h1>ALL YOUR SPARES.<br><span>ONE POINT.</span></h1>
-    <p data-en="Stop moving from shop to shop. Tell us what you need and let The Spare Point help you find it."
-       data-sw="Acha kutafuta spare duka moja hadi jingine. Tuambie unahitaji nini, The Spare Point itakusaidia kuvipata.">
-       Stop moving from shop to shop. Tell us what you need and let The Spare Point help you find it.
-    </p>
-    <div class="search">
-      <input id="searchInput" type="search" placeholder="Search motorcycle spare parts...">
-      <button class="primary" id="searchButton">SEARCH</button>
-    </div>
-    <div class="status" id="connectionStatus">Connecting to marketplace...</div>
+ <div class="container">
+  <div class="eyebrow">PRO MOTORCYCLE PARTS</div>
+  <h1>ALL YOUR SPARES.<br><span>ONE POINT.</span></h1>
+  <p>Stop moving from shop to shop. Tell us what you need and let The Spare Point help you find it.</p>
+  <div class="search">
+   <input id="searchInput" placeholder="Search motorcycle spare parts...">
+   <button class="primary" id="searchButton">SEARCH</button>
   </div>
+  <div class="status" id="connectionStatus">Connecting to marketplace...</div>
+ </div>
 </section>
 
 <section id="parts">
-  <div class="container">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">EXPLORE THE MARKETPLACE</div>
-        <h2>Popular spare-part categories</h2>
-      </div>
-      <span class="muted" id="productCount">Loading products...</span>
-    </div>
-
-    <div class="categories">
-      <article class="category" data-category="brakes cables">
-        <div class="category-icon">⚙️</div>
-        <h3>Brakes & cables</h3>
-        <p>Brake pads, cables and related parts</p>
-      </article>
-      <article class="category" data-category="engine">
-        <div class="category-icon">🔧</div>
-        <h3>Engine parts</h3>
-        <p>Engine components and accessories</p>
-      </article>
-      <article class="category" data-category="tyres tubes">
-        <div class="category-icon">🏍️</div>
-        <h3>Tyres & tubes</h3>
-        <p>Tyres, tubes and wheel parts</p>
-      </article>
-    </div>
-
-    <div class="section-head" style="margin-top:45px">
-      <div>
-        <div class="eyebrow">AVAILABLE INVENTORY</div>
-        <h2>Find your spare parts</h2>
-      </div>
-    </div>
-    <div class="products" id="productList">
-      <div class="empty">Loading available products...</div>
-    </div>
+ <div class="container">
+  <div class="eyebrow">EXPLORE THE MARKETPLACE</div>
+  <h2>Popular categories</h2>
+  <div class="grid">
+   <article class="card category" data-category="brakes">
+    <h3>⚙️ Brakes & cables</h3><p>Brake pads, cables and related parts.</p>
+   </article>
+   <article class="card category" data-category="engine">
+    <h3>🔧 Engine parts</h3><p>Engine components and accessories.</p>
+   </article>
+   <article class="card category" data-category="tyres">
+    <h3>🏍️ Tyres & tubes</h3><p>Tyres, tubes and wheel parts.</p>
+   </article>
   </div>
+  <div style="margin-top:40px">
+   <div class="eyebrow">AVAILABLE INVENTORY</div>
+   <h2>Find your spare parts</h2>
+   <div class="muted" id="productCount"></div>
+   <div class="grid" id="productList">
+    <div class="card">Loading products...</div>
+   </div>
+  </div>
+ </div>
 </section>
 
 <section id="how" style="background:#101010">
-  <div class="container">
-    <div class="eyebrow">SIMPLE. FAST. CONVENIENT.</div>
-    <h2>How The Spare Point works</h2>
-    <div class="steps">
-      <div class="step">
-        <div class="number">01</div>
-        <h3>Send your request</h3>
-        <p class="muted">Tell us which motorcycle parts you need.</p>
-      </div>
-      <div class="step">
-        <div class="number">02</div>
-        <h3>We search for you</h3>
-        <p class="muted">We help locate your requested items through connected shops.</p>
-      </div>
-      <div class="step">
-        <div class="number">03</div>
-        <h3>Get connected</h3>
-        <p class="muted">Get information about availability and the supplying shops.</p>
-      </div>
-    </div>
+ <div class="container">
+  <div class="eyebrow">SIMPLE. FAST. CONVENIENT.</div>
+  <h2>How it works</h2>
+  <div class="grid">
+   <div class="card"><h3>01. Send your request</h3><p>Tell us which motorcycle parts you need.</p></div>
+   <div class="card"><h3>02. We search for you</h3><p>We help locate your requested items through connected shops.</p></div>
+   <div class="card"><h3>03. Get connected</h3><p>Get information about availability and supplying shops.</p></div>
   </div>
+ </div>
 </section>
 
-<section id="request">
-  <div class="container forms">
-    <div class="form-card">
-      <div class="eyebrow">CUSTOMER ENQUIRIES</div>
-      <h2>Request spare parts</h2>
-      <p>Can't find what you need? Send us your request.</p>
-      <form id="requestForm">
-        <div class="field">
-          <label>Your name</label>
-          <input id="customerName" required placeholder="Enter your name">
-        </div>
-        <div class="field">
-          <label>Phone number</label>
-          <input id="customerPhone" required type="tel" placeholder="Your phone number">
-        </div>
-        <div class="field">
-          <label>Parts required</label>
-          <textarea id="requestedParts" required placeholder="List all the parts you need"></textarea>
-        </div>
-        <button class="primary" type="submit">SEND REQUEST</button>
-      </form>
-    </div>
-
-    <div class="form-card" id="sellers">
-      <div class="eyebrow">JOIN THE NETWORK</div>
-      <h2>For spare-parts sellers</h2>
-      <p>Connect your shop to customers searching for motorcycle parts.</p>
-      <form id="sellerForm">
-        <div class="field">
-          <label>Shop name</label>
-          <input id="sellerName" required placeholder="Your shop name">
-        </div>
-        <div class="field">
-          <label>Contact phone</label>
-          <input id="sellerPhone" required type="tel" placeholder="Your phone number">
-        </div>
-        <div class="field">
-          <label>Shop location</label>
-          <input id="sellerLocation" required placeholder="Your shop location">
-        </div>
-        <button class="primary" type="submit">REGISTER INTEREST</button>
-      </form>
-    </div>
+<section id="sellers">
+ <div class="container form-grid">
+  <div class="panel">
+   <div class="eyebrow">CUSTOMER ENQUIRIES</div>
+   <h2>Request spare parts</h2>
+   <form id="requestForm">
+    <div class="field"><label>Your name</label><input id="customerName" required></div>
+    <div class="field"><label>Phone number</label><input id="customerPhone" required></div>
+    <div class="field"><label>Parts required</label><textarea id="requestedParts" required></textarea></div>
+    <button class="primary">SEND REQUEST</button>
+   </form>
   </div>
+  <div class="panel">
+   <div class="eyebrow">JOIN THE NETWORK</div>
+   <h2>For spare-parts sellers</h2>
+   <p>Connect your shop to customers searching for motorcycle parts.</p>
+   <button class="primary" id="sellerWhatsApp">CONTACT US TO JOIN</button>
+  </div>
+ </div>
+</section>
+
+<section id="adminArea">
+ <div class="container">
+  <div id="loginPanel" class="panel">
+   <div class="eyebrow">RESTRICTED ACCESS</div>
+   <h2>Administrator login</h2>
+   <p>Sign in using your existing administrator account.</p>
+   <form id="loginForm">
+    <div class="field"><label>Email</label><input id="adminEmail" type="email" required autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="adminPassword" type="password" required autocomplete="current-password"></div>
+    <button class="primary">SIGN IN</button>
+   </form>
+   <div class="status" id="loginMessage"></div>
+  </div>
+
+  <div id="dashboard" class="hidden">
+   <div class="admin-top">
+    <div><div class="eyebrow">CONTROL CENTRE</div><h2>Admin Dashboard</h2><div class="muted" id="adminIdentity"></div></div>
+    <button class="secondary" id="logoutButton">SIGN OUT</button>
+   </div>
+
+   <div class="tabs">
+    <button class="active" data-tab="shopsTab">SHOPS</button>
+    <button data-tab="productsTab">PRODUCTS</button>
+    <button data-tab="addProductTab">ADD PRODUCT</button>
+   </div>
+
+   <div id="shopsTab">
+    <h2>Shop management</h2>
+    <div class="admin-list" id="shopsAdminList">Loading shops...</div>
+   </div>
+
+   <div id="productsTab" class="hidden">
+    <h2>Product management</h2>
+    <div class="admin-list" id="productsAdminList">Loading products...</div>
+   </div>
+
+   <div id="addProductTab" class="hidden">
+    <div class="panel">
+     <h2>Add a product</h2>
+     <form id="addProductForm">
+      <div class="field"><label>Shop</label><select id="productShop" required></select></div>
+      <div class="field"><label>Product name</label><input id="newProductName" required></div>
+      <div class="field"><label>Category</label><input id="newProductCategory" required></div>
+      <div class="field"><label>Description</label><textarea id="newProductDescription"></textarea></div>
+      <div class="field"><label>Price (TZS)</label><input id="newProductPrice" type="number" min="0" step="1"></div>
+      <div class="field"><label>Compatible motorcycle models (separate with commas)</label><input id="newProductModels"></div>
+      <div class="field"><label>Image path (optional)</label><input id="newProductImage"></div>
+      <button class="primary">ADD PRODUCT</button>
+     </form>
+     <div class="status" id="addProductMessage"></div>
+    </div>
+   </div>
+   <div class="status" id="dashboardMessage"></div>
+  </div>
+ </div>
 </section>
 </main>
 
 <footer>
-  <div class="container footer-inner">
-    <span><strong>THE SPARE POINT</strong> · Tunduma – Transforma</span>
-    <span>WhatsApp: 0741090683</span>
-    <span>© <span id="year"></span> The Spare Point</span>
-  </div>
+ <div class="container">THE SPARE POINT · Tunduma – Transforma · WhatsApp: 0741090683 · © <span id="year"></span></div>
 </footer>
 
 <script>
 const SUPABASE_URL = "https://txwgqchdwtftimshhrkl.supabase.co";
 const SUPABASE_KEY = "sb_publishable_AycnmNWhGsqUn8aejdnlMQ_pQDYX32X";
-
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
 const WHATSAPP_NUMBER = "255741090683";
 
-let allProducts = [];
-let allShops = [];
-let currentLanguage = "en";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const productList = document.getElementById("productList");
-const connectionStatus = document.getElementById("connectionStatus");
+let products = [];
+let shops = [];
+let currentAdmin = null;
+
+const $ = id => document.getElementById(id);
 
 function whatsapp(message) {
-  const url = "https://wa.me/" + WHATSAPP_NUMBER +
-    "?text=" + encodeURIComponent(message);
-  window.open(url, "_blank", "noopener");
+ window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(message), "_blank");
 }
 
-function showMessage(container, message) {
-  container.replaceChildren();
-  const element = document.createElement("div");
-  element.className = "empty";
-  element.textContent = message;
-  container.appendChild(element);
+function make(tag, className, text) {
+ const el = document.createElement(tag);
+ if (className) el.className = className;
+ if (text !== undefined) el.textContent = text;
+ return el;
 }
 
-function renderProducts(products) {
-  productList.replaceChildren();
+function statusBadge(status) {
+ return make("span", "badge " + (status || "pending"), status || "unknown");
+}
 
-  if (!products.length) {
-    showMessage(productList, "No matching products found. Send us a request.");
-    document.getElementById("productCount").textContent = "0 products";
-    return;
+function showEmpty(parent, message) {
+ parent.replaceChildren(make("div", "admin-item", message));
+}
+
+async function loadPublicProducts() {
+ $("connectionStatus").textContent = "Connecting to marketplace...";
+ try {
+  const result = await db.from("products")
+   .select("id,shop_id,product_name,category,description,price_tzs,compatible_models,available")
+   .eq("status", "approved");
+
+  if (result.error) throw result.error;
+  products = result.data || [];
+
+  const shopResult = await db.from("shops")
+   .select("id,shop_name,contact_phone")
+   .eq("status", "approved");
+
+  if (shopResult.error) throw shopResult.error;
+  shops = shopResult.data || [];
+
+  $("connectionStatus").textContent = "Marketplace connected successfully.";
+  renderPublicProducts(products);
+ } catch (error) {
+  console.error(error);
+  $("connectionStatus").textContent = "Could not load marketplace data.";
+  showEmpty($("productList"), "Products could not be loaded. Please try again later.");
+ }
+}
+
+function renderPublicProducts(list) {
+ const parent = $("productList");
+ parent.replaceChildren();
+ $("productCount").textContent = list.length + " approved products";
+
+ if (!list.length) {
+  showEmpty(parent, "No matching products found. Send us a request.");
+  return;
+ }
+
+ list.forEach(product => {
+  const shop = shops.find(s => s.id === product.shop_id);
+  const card = make("article", "card");
+  card.appendChild(make("h3", "", product.product_name || "Unnamed product"));
+  card.appendChild(make("p", "", product.category || "General spare part"));
+
+  if (product.description) card.appendChild(make("p", "", product.description));
+  if (product.price_tzs !== null && product.price_tzs !== undefined) {
+   card.appendChild(make("p", "", "TZS " + Number(product.price_tzs).toLocaleString("en-TZ")));
   }
+  card.appendChild(make("p", "muted", "Shop: " + (shop ? shop.shop_name : "Not available")));
 
-  document.getElementById("productCount").textContent =
-    products.length + " products";
-
-  products.forEach(product => {
-    const shop = allShops.find(item => item.id === product.shop_id);
-    const card = document.createElement("article");
-    card.className = "product";
-
-    const name = document.createElement("h3");
-    name.textContent = product.product_name || "Unnamed product";
-
-    const category = document.createElement("p");
-    category.textContent = product.category || "General spare part";
-
-    const shopName = document.createElement("div");
-    shopName.className = "shop";
-    shopName.textContent = shop ? "Shop: " + shop.shop_name : "Shop details unavailable";
-
-    const contact = document.createElement("button");
-    contact.className = "primary contact";
-    contact.textContent = "ENQUIRE";
-
-    contact.addEventListener("click", () => {
-      const message = "Hello The Spare Point, I am interested in: " +
-        product.product_name +
-        ". Category: " + (product.category || "Not specified") +
-        ". Shop: " + (shop ? shop.shop_name : "Please advise") +
-        ". Please provide availability and price.";
-      whatsapp(message);
-    });
-
-    card.append(name, category, shopName, contact);
-    productList.appendChild(card);
+  const button = make("button", "primary", "ENQUIRE");
+  button.addEventListener("click", () => {
+   whatsapp("Hello The Spare Point, I am interested in " + product.product_name +
+    ". Please confirm availability and price.");
   });
+  card.appendChild(button);
+  parent.appendChild(card);
+ });
 }
 
-async function loadMarketplace() {
-  connectionStatus.textContent = "Connecting to Supabase...";
-
-  try {
-    const [productsResult, shopsResult] = await Promise.all([
-      supabaseClient.from("products")
-        .select("id, shop_id, product_name, category"),
-      supabaseClient.from("shops")
-        .select("id, shop_name, contact_phone")
-    ]);
-
-    if (productsResult.error) throw productsResult.error;
-    if (shopsResult.error) throw shopsResult.error;
-
-    allProducts = productsResult.data || [];
-    allShops = shopsResult.data || [];
-
-    renderProducts(allProducts);
-    connectionStatus.textContent = "Marketplace connected successfully.";
-  } catch (error) {
-    console.error("Marketplace loading error:", error);
-    connectionStatus.textContent =
-      "Could not load marketplace data. Please try again later.";
-    showMessage(productList, "Products could not be loaded. Please try again later.");
-  }
+function searchPublicProducts() {
+ const term = $("searchInput").value.trim().toLowerCase();
+ renderPublicProducts(products.filter(p =>
+  (p.product_name || "").toLowerCase().includes(term) ||
+  (p.category || "").toLowerCase().includes(term) ||
+  (p.description || "").toLowerCase().includes(term)
+ ));
 }
 
-function searchProducts() {
-  const term = document.getElementById("searchInput")
-    .value.trim().toLowerCase();
-
-  const filtered = allProducts.filter(product => {
-    const name = (product.product_name || "").toLowerCase();
-    const category = (product.category || "").toLowerCase();
-    return name.includes(term) || category.includes(term);
-  });
-
-  renderProducts(filtered);
-}
-
-document.getElementById("searchButton")
-  .addEventListener("click", searchProducts);
-
-document.getElementById("searchInput")
-  .addEventListener("input", searchProducts);
+$("searchButton").addEventListener("click", searchPublicProducts);
+$("searchInput").addEventListener("input", searchPublicProducts);
 
 document.querySelectorAll(".category").forEach(card => {
-  card.addEventListener("click", () => {
-    const term = card.dataset.category.toLowerCase();
-    document.getElementById("searchInput").value = term.split(" ")[0];
-
-    const filtered = allProducts.filter(product => {
-      const category = (product.category || "").toLowerCase();
-      const name = (product.product_name || "").toLowerCase();
-      return term.split(" ").some(word =>
-        category.includes(word) || name.includes(word)
-      );
-    });
-
-    renderProducts(filtered);
-  });
+ card.addEventListener("click", () => {
+  const term = card.dataset.category.toLowerCase();
+  $("searchInput").value = term;
+  searchPublicProducts();
+ });
 });
 
-document.getElementById("requestForm")
-  .addEventListener("submit", event => {
-    event.preventDefault();
+$("requestForm").addEventListener("submit", event => {
+ event.preventDefault();
+ whatsapp("CUSTOMER REQUEST\nName: " + $("customerName").value +
+  "\nPhone: " + $("customerPhone").value +
+  "\nParts: " + $("requestedParts").value);
+});
 
-    const name = document.getElementById("customerName").value.trim();
-    const phone = document.getElementById("customerPhone").value.trim();
-    const parts = document.getElementById("requestedParts").value.trim();
+$("sellerWhatsApp").addEventListener("click", () => {
+ whatsapp("Hello The Spare Point. I want to register my spare-parts shop.");
+});
 
-    whatsapp(
-      "CUSTOMER SPARE PARTS REQUEST\n\n" +
-      "Name: " + name + "\n" +
-      "Phone: " + phone + "\n" +
-      "Parts required: " + parts
-    );
-  });
+function showLogin(message) {
+ $("loginPanel").classList.remove("hidden");
+ $("dashboard").classList.add("hidden");
+ $("loginMessage").textContent = message || "";
+}
 
-document.getElementById("sellerForm")
-  .addEventListener("submit", event => {
-    event.preventDefault();
+function showDashboard(user) {
+ currentAdmin = user;
+ $("loginPanel").classList.add("hidden");
+ $("dashboard").classList.remove("hidden");
+ $("adminIdentity").textContent = user.email || "Administrator";
+ loadAdminData();
+}
 
-    const name = document.getElementById("sellerName").value.trim();
-    const phone = document.getElementById("sellerPhone").value.trim();
-    const location = document.getElementById("sellerLocation").value.trim();
+async function verifyAdmin(user) {
+ const role = user && user.app_metadata && user.app_metadata.role;
+ if (role !== "admin") {
+  await db.auth.signOut();
+  showLogin("Access denied. This account does not have administrator privileges.");
+  return false;
+ }
+ return true;
+}
 
-    whatsapp(
-      "NEW SELLER REGISTRATION INTEREST\n\n" +
-      "Shop: " + name + "\n" +
-      "Phone: " + phone + "\n" +
-      "Location: " + location
-    );
-  });
+$("loginForm").addEventListener("submit", async event => {
+ event.preventDefault();
+ $("loginMessage").textContent = "Signing in...";
 
-document.getElementById("languageButton")
-  .addEventListener("click", () => {
-    currentLanguage = currentLanguage === "en" ? "sw" : "en";
+ const {data, error} = await db.auth.signInWithPassword({
+  email: $("adminEmail").value.trim(),
+  password: $("adminPassword").value
+ });
 
-    document.querySelectorAll("[data-en]").forEach(element => {
-      element.textContent = element.dataset[currentLanguage];
-    });
+ if (error) {
+  $("loginMessage").textContent = error.message;
+  return;
+ }
 
-    document.getElementById("languageButton").textContent =
-      currentLanguage === "en" ? "SW" : "EN";
-  });
+ if (await verifyAdmin(data.user)) showDashboard(data.user);
+});
 
-document.getElementById("year").textContent = new Date().getFullYear();
+$("logoutButton").addEventListener("click", async () => {
+ await db.auth.signOut();
+ currentAdmin = null;
+ showLogin("You have signed out.");
+});
 
-loadMarketplace();
+db.auth.onAuthStateChange(async (event, session) => {
+ if (event === "SIGNED_IN" && session && session.user) {
+  if (await verifyAdmin(session.user)) showDashboard(session.user);
+ }
+ if (event === "SIGNED_OUT") showLogin("");
+});
+
+async function loadAdminData() {
+ $("dashboardMessage").textContent = "Loading management data...";
+
+ const [shopResult, productResult] = await Promise.all([
+  db.from("shops").select("*").order("created_at", {ascending:false}),
+  db.from("products").select("*").order("created_at", {ascending:false})
+ ]);
+
+ if (shopResult.error || productResult.error) {
+  $("dashboardMessage").textContent =
+   (shopResult.error || productResult.error).message;
+  return;
+ }
+
+ renderAdminShops(shopResult.data || []);
+ renderAdminProducts(productResult.data || []);
+ fillShopSelect(shopResult.data || []);
+ $("dashboardMessage").textContent = "Dashboard data loaded.";
+}
+
+function renderAdminShops(items) {
+ const parent = $("shopsAdminList");
+ parent.replaceChildren();
+
+ if (!items.length) return showEmpty(parent, "No shops registered.");
+
+ items.forEach(shop => {
+  const item = make("article", "admin-item");
+  item.appendChild(make("h3", "", shop.shop_name));
+  item.appendChild(make("p", "muted", "Phone: " + (shop.contact_phone || "Not provided")));
+  item.appendChild(make("p", "muted", "Location: " + (shop.location || "Not provided")));
+  item.appendChild(statusBadge(shop.status));
+
+  const actions = make("div", "actions");
+  if (shop.status !== "approved") {
+   const approve = make("button", "success", "APPROVE");
+   approve.addEventListener("click", () => updateShopStatus(shop.id, "approved"));
+   actions.appendChild(approve);
+  }
+  if (shop.status !== "rejected") {
+   const reject = make("button", "danger", "REJECT");
+   reject.addEventListener("click", () => updateShopStatus(shop.id, "rejected"));
+   actions.appendChild(reject);
+  }
+  item.appendChild(actions);
+  parent.appendChild(item);
+ });
+}
+
+function renderAdminProducts(items) {
+ const parent = $("productsAdminList");
+ parent.replaceChildren();
+
+ if (!items.length) return showEmpty(parent, "No products registered.");
+
+ items.forEach(product => {
+  const item = make("article", "admin-item");
+  item.appendChild(make("h3", "", product.product_name));
+  item.appendChild(make("p", "muted", "Category: " + (product.category || "Not specified")));
+  item.appendChild(make("p", "muted", "Price: " +
+   (product.price_tzs == null ? "Not set" : "TZS " + Number(product.price_tzs).toLocaleString("en-TZ"))));
+  item.appendChild(statusBadge(product.status));
+
+  const actions = make("div", "actions");
+  if (product.status !== "approved") {
+   const approve = make("button", "success", "APPROVE");
+   approve.addEventListener("click", () => updateProductStatus(product.id, "approved"));
+   actions.appendChild(approve);
+  }
+  if (product.status !== "rejected") {
+   const reject = make("button", "danger", "REJECT");
+   reject.addEventListener("click", () => updateProductStatus(product.id, "rejected"));
+   actions.appendChild(reject);
+  }
+
+  const availability = make("button", "secondary",
+   product.available === false ? "MARK AVAILABLE" : "MARK UNAVAILABLE");
+  availability.addEventListener("click", () => updateProductAvailability(product.id, product.available === false));
+  actions.appendChild(availability);
+
+  item.appendChild(actions);
+  parent.appendChild(item);
+ });
+}
+
+function fillShopSelect(items) {
+ const select = $("productShop");
+ select.replaceChildren();
+ const approved = items.filter(s => s.status === "approved");
+
+ approved.forEach(shop => {
+  const option = document.createElement("option");
+  option.value = shop.id;
+  option.textContent = shop.shop_name;
+  select.appendChild(option);
+ });
+
+ if (!approved.length) {
+  const option = document.createElement("option");
+  option.value = "";
+  option.textContent = "No approved shops available";
+  select.appendChild(option);
+ }
+}
+
+async function updateShopStatus(id, status) {
+ $("dashboardMessage").textContent = "Updating shop...";
+ const {error} = await db.from("shops").update({status}).eq("id", id);
+ if (error) {
+  $("dashboardMessage").textContent = error.message;
+  return;
+ }
+ $("dashboardMessage").textContent = "Shop status updated.";
+ await loadAdminData();
+ await loadPublicProducts();
+}
+
+async function updateProductStatus(id, status) {
+ $("dashboardMessage").textContent = "Updating product...";
+ const {error} = await db.from("products").update({status}).eq("id", id);
+ if (error) {
+  $("dashboardMessage").textContent = error.message;
+  return;
+ }
+ $("dashboardMessage").textContent = "Product status updated.";
+ await loadAdminData();
+ await loadPublicProducts();
+}
+
+async function updateProductAvailability(id, available) {
+ const {error} = await db.from("products").update({available}).eq("id", id);
+ if (error) {
+  $("dashboardMessage").textContent = error.message;
+  return;
+ }
+ await loadAdminData();
+ await loadPublicProducts();
+}
+
+$("addProductForm").addEventListener("submit", async event => {
+ event.preventDefault();
+ $("addProductMessage").textContent = "Saving product...";
+
+ const shopId = $("productShop").value;
+ if (!shopId) {
+  $("addProductMessage").textContent = "No approved shop is available. Approve a shop first.";
+  return;
+ }
+
+ const rawModels = $("newProductModels").value.trim();
+ const price = $("newProductPrice").value;
+
+ const product = {
+  shop_id: shopId,
+  product_name: $("newProductName").value.trim(),
+  category: $("newProductCategory").value.trim(),
+  description: $("newProductDescription").value.trim() || null,
+  price_tzs: price === "" ? null : Number(price),
+  compatible_models: rawModels ? rawModels.split(",").map(x => x.trim()).filter(Boolean) : [],
+  image_path: $("newProductImage").value.trim() || null,
+  available: true,
+  status: "approved"
+ };
+
+ const {error} = await db.from("products").insert(product);
+
+ if (error) {
+  $("addProductMessage").textContent = error.message;
+  return;
+ }
+
+ $("addProductForm").reset();
+ $("addProductMessage").textContent = "Product added successfully.";
+ await loadAdminData();
+ await loadPublicProducts();
+});
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+ button.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
+  button.classList.add("active");
+
+  ["shopsTab","productsTab","addProductTab"].forEach(id => $(id).classList.add("hidden"));
+  $(button.dataset.tab).classList.remove("hidden");
+ });
+});
+
+$("year").textContent = new Date().getFullYear();
+
+async function start() {
+ await loadPublicProducts();
+
+ const {data, error} = await db.auth.getSession();
+ if (!error && data.session && data.session.user) {
+  if (await verifyAdmin(data.session.user)) showDashboard(data.session.user);
+ }
+}
+start();
 </script>
 </body>
 </html>
