@@ -297,7 +297,13 @@ function renderPublicProducts(list) {
  list.forEach(product => {
   const shop = shops.find(s => s.id === product.shop_id);
   const card = make("article", "card");
-
+if (product.image_path) {
+ const img = make("img", "product-image");
+ img.src = product.image_path;
+ img.alt = product.product_name || "Motorcycle spare part";
+ img.loading = "lazy";
+ card.appendChild(img);
+}
   card.appendChild(make("h3", "", product.product_name || "Unnamed product"));
   card.appendChild(make("p", "", product.category || "General spare part"));
 
