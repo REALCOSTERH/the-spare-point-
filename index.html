@@ -640,16 +640,7 @@ $("addProductForm").addEventListener("submit", async event => {
  }
 });
 
- if (error) {
-  $("addProductMessage").textContent = error.message;
-  return;
- }
 
- $("addProductForm").reset();
- $("addProductMessage").textContent = "Product added successfully.";
- await loadAdminData();
- await loadPublicProducts();
-});
 
 document.querySelectorAll("[data-tab]").forEach(button => {
  button.addEventListener("click", () => {
