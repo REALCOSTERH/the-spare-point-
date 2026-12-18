@@ -294,20 +294,43 @@ function renderPublicProducts(list) {
  list.forEach(product => {
   const shop = shops.find(s => s.id === product.shop_id);
   const card = make("article", "card");
+
   card.appendChild(make("h3", "", product.product_name || "Unnamed product"));
   card.appendChild(make("p", "", product.category || "General spare part"));
 
-  if (product.description) card.appendChild(make("p", "", product.description));
+  const inStock = product.available === true;
+
+  card.appendChild(make(
+   "span",
+   inStock ? "tag" : "tag out-of-stock",
+   inStock ? "IN STOCK" : "OUT OF STOCK"
+  ));
+
+  if (product.description) {
+   card.appendChild(make("p", "", product.description));
+  }
+
   if (product.price_tzs !== null && product.price_tzs !== undefined) {
    card.appendChild(make("p", "", "TZS " + Number(product.price_tzs).toLocaleString("en-TZ")));
   }
+
   card.appendChild(make("p", "muted", "Shop: " + (shop ? shop.shop_name : "Not available")));
 
-  const button = make("button", "primary", "ENQUIRE");
-  button.addEventListener("click", () => {
-   whatsapp("Hello The Spare Point, I am interested in " + product.product_name +
-    ". Please confirm availability and price.");
-  });
+  const button = make(
+   "button",
+   inStock ? "primary" : "secondary",
+   inStock ? "ENQUIRE" : "CURRENTLY UNAVAILABLE"
+  );
+
+  button.disabled = !inStock;
+
+  if (inStock) {
+   button.addEventListener("click", () => {
+    whatsapp("Hello The Spare Point, I am interested in " + product.product_name +
+     ". Please confirm availability and price.");
+   });
+  }
+
   card.appendChild(button);
   parent.appendChild(card);
  });
